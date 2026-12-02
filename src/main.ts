@@ -1,5 +1,6 @@
 import { MarkdownView, Notice, Plugin, TFile } from "obsidian";
 import { BubbleGate } from "./bubble-gate";
+import { t } from "./i18n";
 import { FOCUS_EVENT, focusReaction, focusingFromSnapshot } from "./focus";
 import { discoverVaultCrispLicenses, verifyLicenseCode } from "./license";
 import { ActivationOutcome, LicenseController, LicenseResult } from "./license-controller";
@@ -21,7 +22,7 @@ const PANEL_REFRESH_MS = 1000; // the countdown ticks; only time and progress ar
 const PULSE_DEBOUNCE_MS = 800;
 const PULSE_POLL_MS = 10 * 60000; // catches the evening without any Pulse event
 const DAY_LINE_COOLDOWN_MS = 6 * 3600000;
-const DROP_HINT = "把文字拖给我，记成一条速记";
+const DROP_HINT = t("把文字拖给我，记成一条速记", "Drag text to me to save it as a memo");
 const PLUGIN_ID = "crisp-pets";
 
 async function checkPetsLicense(code: string, online: boolean): Promise<LicenseResult> {
@@ -236,8 +237,14 @@ export default class CrispPetsPlugin extends Plugin {
       sheet = await loadSpritesheet(entry.folder, entry.manifest);
     } catch (error) {
       if (token !== this.mountToken || this.disposed) return;
-      const kept = this.el ? "，先保留当前宠物" : "";
-      new Notice(`Crisp Pets: ${entry.manifest.displayName} 无法加载${kept}（${error instanceof Error ? error.message : error}）`);
+      const kept = this.el ? t("，先保留当前宠物", "; keeping the current pet") : "";
+      const detail = error instanceof Error ? error.message : error;
+      new Notice(
+        t(
+          `Crisp Pets: ${entry.manifest.displayName} 无法加载${kept}（${detail}）`,
+          `Crisp Pets: could not load ${entry.manifest.displayName}${kept} (${detail})`,
+        ),
+      );
       return;
     }
     if (token !== this.mountToken || this.disposed) {
@@ -380,11 +387,13 @@ export default class CrispPetsPlugin extends Plugin {
     };
     if (type !== "complete") return;
     if (kind === "focus") {
-      const done = pomodoro ? "完成一个番茄" : `专注 ${plannedMinutes ?? 0} 分钟完成`;
+      const done = pomodoro
+        ? t("完成一个番茄", "Pomodoro done")
+        : t(`专注 ${plannedMinutes ?? 0} 分钟完成`, `${plannedMinutes ?? 0} min focus done`);
       const title = task?.title?.trim();
       this.say("focus-complete", 0, title ? `${done} · ${title}` : done);
     } else if (kind === "break" && this.hasCommand("crisp-focus:start-pomodoro")) {
-      this.say("break-complete", 0, "休息好了，开始下一个？", () => this.runCommand("crisp-focus:start-pomodoro"));
+      this.say("break-complete", 0, t("休息好了，开始下一个？", "Break over. Start the next one?"), () => this.runCommand("crisp-focus:start-pomodoro"));
     }
   }
 
@@ -455,7 +464,7 @@ export default class CrispPetsPlugin extends Plugin {
       focus: focusCard(this.focusSnapshot() as FocusSnapshot | null, has),
       stats: pulseTiles(this.pulseToday, has),
       shortcuts: shortcuts(has),
-      hint: canCapture(this.pulseApi()) ? DROP_HINT : "装上 Crisp Pulse，就能把文字拖给我记速记",
+      hint: canCapture(this.pulseApi()) ? DROP_HINT : t("装上 Crisp Pulse，就能把文字拖给我记速记", "Install Crisp Pulse to drag text to me as memos"),
     };
   }
 
@@ -463,7 +472,7 @@ export default class CrispPetsPlugin extends Plugin {
   private togglePanel(fromKeyboard = false): void {
     if (!this.overlay) return;
     if (!petsEntitled(this)) {
-      this.lockedHint("激活 Crisp 后，点我能打开面板");
+      this.lockedHint(t("激活 Crisp 后，点我能打开面板", "Activate Crisp to open the panel by clicking me"));
       return;
     }
     if (this.overlay.panelOpen) {
@@ -517,29 +526,29 @@ export default class CrispPetsPlugin extends Plugin {
   private async captureDrop(raw: string): Promise<void> {
     if (!petsEntitled(this)) {
       this.dragSession.end();
-      this.lockedHint("激活 Crisp 后，可以把文字拖给我记速记");
+      this.lockedHint(t("激活 Crisp 后，可以把文字拖给我记速记", "Activate Crisp to drag text to me as memos"));
       return;
     }
     const pulse = this.pulseApi();
     if (!canCapture(pulse)) {
-      this.say("drop", 0, "装上 Crisp Pulse 才能记速记");
+      this.say("drop", 0, t("装上 Crisp Pulse 才能记速记", "Install Crisp Pulse to save memos"));
       return;
     }
     // app.dragManager is not in the public typings; dragging a note from the file explorer also carries text.
     const draggable = (this.app as unknown as { dragManager?: { draggable?: { type?: string } | null } }).dragManager?.draggable;
     if (draggable && draggable.type !== "text") {
-      this.say("drop", 0, "现在只收文字，笔记和文件还不行");
+      this.say("drop", 0, t("现在只收文字，笔记和文件还不行", "Text only for now, not notes or files"));
       return;
     }
     const text = normalizeDrop(raw);
     if (!text) return;
     if (text.length > MAX_DROP_CHARS) {
-      this.say("drop", 0, `太长了，速记一次最多 ${MAX_DROP_CHARS} 字`);
+      this.say("drop", 0, t(`太长了，速记一次最多 ${MAX_DROP_CHARS} 字`, `Too long: a memo can hold up to ${MAX_DROP_CHARS} characters`));
       return;
     }
     const drop = this.dragSession.resolve(text, Date.now());
     if (drop.text.length > MAX_DROP_CHARS) {
-      this.say("drop", 0, `太长了，速记一次最多 ${MAX_DROP_CHARS} 字`);
+      this.say("drop", 0, t(`太长了，速记一次最多 ${MAX_DROP_CHARS} 字`, `Too long: a memo can hold up to ${MAX_DROP_CHARS} characters`));
       return;
     }
     try {
@@ -548,13 +557,13 @@ export default class CrispPetsPlugin extends Plugin {
       const reveal = id ? () => void pulse.revealMemo({ id }) : undefined;
       if (result.status === "created") {
         this.nudge((mood, now) => mood.trigger("jumping", now));
-        this.say("drop", 0, "记下了，点我看看", reveal);
+        this.say("drop", 0, t("记下了，点我看看", "Saved. Click me to see it"), reveal);
       } else {
-        this.say("drop", 0, "这段之前记过了，点我看看", reveal);
+        this.say("drop", 0, t("这段之前记过了，点我看看", "Already saved. Click me to see it"), reveal);
       }
     } catch (error) {
       this.nudge((mood, now) => mood.trigger("failed", now));
-      this.say("drop", 0, `没记上：${error instanceof Error ? error.message : String(error)}`);
+      this.say("drop", 0, t(`没记上：${error instanceof Error ? error.message : String(error)}`, `Not saved: ${error instanceof Error ? error.message : String(error)}`));
     }
   }
 

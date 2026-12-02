@@ -1,6 +1,7 @@
 // The bubble and the panel that sit above the pet. Both are children of the fixed pet container,
 // so they move with it; they open toward the middle of the window.
 import { setIcon } from "obsidian";
+import { t } from "./i18n";
 import { bubbleDuration } from "./bubble-gate";
 import { overlayBelow, overlayRoom } from "./layout";
 import { FocusCard, PanelAction, PanelModel } from "./panel-model";
@@ -133,7 +134,7 @@ export class PetOverlay {
     head.createDiv({ cls: "crisp-pets-panel__name", text: model.name });
     const settingsButton = head.createEl("button", {
       cls: "crisp-pets-icon-button",
-      attr: { "aria-label": "设置", "data-tooltip-position": "top" },
+      attr: { "aria-label": t("设置", "Settings"), "data-tooltip-position": "top" },
     });
     setIcon(settingsButton, "settings");
     this.bindAction(settingsButton, () => this.openSettings());

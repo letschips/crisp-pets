@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import type CrispPetsPlugin from "./main";
 import { homedir } from "node:os";
@@ -49,10 +50,10 @@ export class PetSettingTab extends PluginSettingTab {
 
     const brandHeader = containerEl.createDiv({ cls: "crisp-brand-header" });
     brandHeader.createEl("h2", { text: "Crisp Pets" });
-    containerEl.createEl("p", { text: "写笔记，也有小伙伴", cls: "crisp-brand-slogan" });
+    containerEl.createEl("p", { text: t("写笔记，也有小伙伴", "Write notes with a little companion"), cls: "crisp-brand-slogan" });
     this.renderLicense(containerEl);
-    new Setting(containerEl).setName("宠物").setHeading();
-    new Setting(containerEl).setName("显示宠物").addToggle((toggle) =>
+    new Setting(containerEl).setName(t("宠物", "Pets")).setHeading();
+    new Setting(containerEl).setName(t("显示宠物", "Show pet")).addToggle((toggle) =>
       toggle.setValue(plugin.options.visible).onChange(async (value) => {
         plugin.options.visible = value;
         await plugin.saveOptions();
@@ -62,11 +63,17 @@ export class PetSettingTab extends PluginSettingTab {
 
     const codexPet = plugin.findPet(plugin.codexSelection);
     new Setting(containerEl)
-      .setName("跟随 Codex")
+      .setName(t("跟随 Codex", "Follow Codex"))
       .setDesc(
         codexPet
-          ? `Codex 当前是 ${codexPet.manifest!.displayName}。打开后跟着 Codex 换，切回 Obsidian 时同步。`
-          : "Codex 当前没有选本地宠物（可能是内置宠物），先用下面选中的。",
+          ? t(
+              `Codex 当前是 ${codexPet.manifest!.displayName}。打开后跟着 Codex 换，切回 Obsidian 时同步。`,
+              `Codex is currently using ${codexPet.manifest!.displayName}. When on, the pet follows Codex and syncs when you switch back to Obsidian.`,
+            )
+          : t(
+              "Codex 当前没有选本地宠物（可能是内置宠物），先用下面选中的。",
+              "Codex has no local pet selected (it may be a built-in pet). The pet chosen below is used for now.",
+            ),
       )
       .addToggle((toggle) =>
         toggle.setValue(plugin.options.followCodex).onChange(async (value) => {
@@ -77,10 +84,10 @@ export class PetSettingTab extends PluginSettingTab {
 
     const layout = pickerLayout(plugin.pets.length);
     const heading = containerEl.createDiv({ cls: "crisp-pets-heading" });
-    heading.createSpan({ cls: "setting-item-name", text: "宠物形象" });
-    if (plugin.pets.length > 1) heading.createSpan({ cls: "crisp-pets-count", text: `${plugin.pets.length} 只` });
+    heading.createSpan({ cls: "setting-item-name", text: t("宠物形象", "Pet") });
+    if (plugin.pets.length > 1) heading.createSpan({ cls: "crisp-pets-count", text: t(`${plugin.pets.length} 只`, `${plugin.pets.length}`) });
     const search = layout.search
-      ? heading.createEl("input", { cls: "crisp-pets-search", attr: { type: "search", placeholder: "搜索宠物", "aria-label": "搜索宠物" } })
+      ? heading.createEl("input", { cls: "crisp-pets-search", attr: { type: "search", placeholder: t("搜索宠物", "Search pets"), "aria-label": t("搜索宠物", "Search pets") } })
       : null;
     const grid = containerEl.createDiv({ cls: "crisp-pets-grid" });
     grid.toggleClass("is-compact", layout.compact);
@@ -88,7 +95,10 @@ export class PetSettingTab extends PluginSettingTab {
     if (!plugin.pets.length) {
       grid.createDiv({
         cls: "crisp-pets-empty",
-        text: `没有在 ${tildify(resolvePetsFolder(plugin.options.petsFolder))} 找到宠物。可以用 Codex 的 hatch-pet 生成，或在下面换个目录。`,
+        text: t(
+          `没有在 ${tildify(resolvePetsFolder(plugin.options.petsFolder))} 找到宠物。可以用 Codex 的 hatch-pet 生成，或在下面换个目录。`,
+          `No pets found in ${tildify(resolvePetsFolder(plugin.options.petsFolder))}. Generate one with Codex hatch-pet, or choose another folder below.`,
+        ),
       });
     }
     // Thumbnails load as cards scroll into view; a compact grid scrolls inside itself.
@@ -108,7 +118,7 @@ export class PetSettingTab extends PluginSettingTab {
       cards.push({ card, fields: [pet.manifest?.displayName, pet.name] });
     }
     if (search) {
-      const none = grid.createDiv({ cls: "crisp-pets-empty", text: "没有匹配的宠物" });
+      const none = grid.createDiv({ cls: "crisp-pets-empty", text: t("没有匹配的宠物", "No matching pets") });
       none.hide();
       search.addEventListener("input", () => {
         let shown = 0;
@@ -121,7 +131,7 @@ export class PetSettingTab extends PluginSettingTab {
       });
     }
 
-    new Setting(containerEl).setName("大小").addSlider((slider) =>
+    new Setting(containerEl).setName(t("大小", "Size")).addSlider((slider) =>
       slider
         .setLimits(25, 100, 5)
         .setDynamicTooltip()
@@ -133,8 +143,8 @@ export class PetSettingTab extends PluginSettingTab {
     );
 
     new Setting(containerEl)
-      .setName("宠物目录")
-      .setDesc("留空就用 Codex 的宠物目录。")
+      .setName(t("宠物目录", "Pets folder"))
+      .setDesc(t("留空就用 Codex 的宠物目录。", "Leave empty to use the Codex pets folder."))
       .addText((text) =>
         text
           .setPlaceholder(tildify(defaultPetsFolder()))
@@ -147,7 +157,7 @@ export class PetSettingTab extends PluginSettingTab {
       .addExtraButton((button) =>
         button
           .setIcon("folder-open")
-          .setTooltip("在访达中打开")
+          .setTooltip(t("在访达中打开", "Show in Finder"))
           .onClick(() => {
             // eslint-disable-next-line @typescript-eslint/no-var-requires
             const { shell } = require("electron") as { shell: { openPath(path: string): Promise<string> } };
@@ -155,7 +165,7 @@ export class PetSettingTab extends PluginSettingTab {
           }),
       )
       .addButton((button) =>
-        button.setButtonText("重新读取").onClick(async () => {
+        button.setButtonText(t("重新读取", "Reload")).onClick(async () => {
           await plugin.mount();
           this.display();
         }),
@@ -165,36 +175,50 @@ export class PetSettingTab extends PluginSettingTab {
   }
 
   private renderLicense(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName("软件授权与激活").setHeading();
+    new Setting(containerEl).setName(t("软件授权与激活", "License")).setHeading();
     const plugin = this.plugin;
     const license = plugin.license;
-    const status = new Setting(containerEl).setName("激活状态");
+    const status = new Setting(containerEl).setName(t("激活状态", "License status"));
     if (petsEntitled(plugin)) {
       const payload = license.payload;
-      const user = payload?.userName || "Crisp 用户";
-      const expiry = payload?.expiresAt ? `到期时间：${String(payload.expiresAt).split("T")[0]}` : "永久授权";
-      status.setDesc(`已激活（授权用户：${user} · ${expiry}）`);
+      const user = payload?.userName || t("Crisp 用户", "Crisp user");
+      const expiry = payload?.expiresAt ? t(`到期时间：${String(payload.expiresAt).split("T")[0]}`, `Expires: ${String(payload.expiresAt).split("T")[0]}`)
+        : t("永久授权", "Permanent license");
+      status.setDesc(t(`已激活（授权用户：${user} · ${expiry}）`, `Activated (licensed to ${user} · ${expiry})`));
       if (plugin.licenseUnsaved) {
         new Setting(containerEl)
-          .setName("授权码未保存")
-          .setDesc("授权码没能写入设置文件：本次可以使用，重启后需要重新激活。")
+          .setName(t("授权码未保存", "License key not saved"))
+          .setDesc(
+            t(
+              "授权码没能写入设置文件：本次可以使用，重启后需要重新激活。",
+              "The license key could not be written to the settings file. It works for now, but you will need to activate again after a restart.",
+            ),
+          )
           .addButton((button) =>
-            button.setButtonText("重试保存").onClick(async () => {
+            button.setButtonText(t("重试保存", "Retry saving")).onClick(async () => {
               const saved = await plugin.retrySaveLicense();
-              new Notice(saved ? "授权码已保存" : "仍然没能写入设置文件", saved ? undefined : 0);
+              new Notice(
+                saved ? t("授权码已保存", "License key saved") : t("仍然没能写入设置文件", "Still could not write the settings file"),
+                saved ? undefined : 0,
+              );
               this.display();
             }),
           );
       }
       status.addButton((button) =>
         button
-          .setButtonText("清除授权")
+          .setButtonText(t("清除授权", "Deactivate"))
           .setWarning()
           .onClick(async () => {
             const saved = await plugin.clearLicense();
             this.licenseDraft = "";
             new Notice(
-              saved ? "已清除授权信息" : "本次运行已清除授权，但没能写入设置文件：重启后授权会恢复。",
+              saved
+                ? t("已清除授权信息", "License cleared")
+                : t(
+                    "本次运行已清除授权，但没能写入设置文件：重启后授权会恢复。",
+                    "License cleared for this session, but the settings file could not be written. It will return after a restart.",
+                  ),
               saved ? undefined : 0,
             );
             this.display();
@@ -204,16 +228,24 @@ export class PetSettingTab extends PluginSettingTab {
     }
     status.setDesc(
       license.reason
-        ? `未激活：${license.reason}`
-        : "未激活。宠物显示、选宠物和基础动作可以直接使用；点宠物打开面板、拖文字记速记、Focus 与 Pulse 联动需要激活。",
+        ? t(`未激活：${license.reason}`, `Not activated: ${license.reason}`)
+        : t(
+            "未激活。宠物显示、选宠物和基础动作可以直接使用；点宠物打开面板、拖文字记速记、Focus 与 Pulse 联动需要激活。",
+            "Not activated. Showing the pet, choosing a pet and basic actions work without a license. Opening the panel, dragging text to save memos, and Focus and Pulse links need activation.",
+          ),
     );
     new Setting(containerEl)
-      .setName("授权码")
-      .setDesc("支持 Crisp Suite 全家桶或单款授权码。启动时会自动继承库内其他 Crisp 插件的授权。")
+      .setName(t("授权码", "License key"))
+      .setDesc(
+        t(
+          "支持 Crisp Suite 全家桶或单款授权码。启动时会自动继承库内其他 Crisp 插件的授权。",
+          "Works with a Crisp Suite or single-plugin license key. On startup, the license from other Crisp plugins in this vault is picked up automatically.",
+        ),
+      )
       .addText((text) => {
         text.inputEl.type = "password";
         text
-          .setPlaceholder("粘贴 Crisp 授权码…")
+          .setPlaceholder(t("粘贴 Crisp 授权码…", "Paste your Crisp license key…"))
           .setValue(this.licenseDraft)
           .onChange((value) => {
             this.licenseDraft = value.trim();
@@ -221,13 +253,13 @@ export class PetSettingTab extends PluginSettingTab {
       })
       .addButton((button) =>
         button
-          .setButtonText(this.checking ? "验证中…" : "激活")
+          .setButtonText(this.checking ? t("验证中…", "Verifying…") : t("激活", "Activate"))
           .setCta()
           .setDisabled(this.checking)
           .onClick(async () => {
             const code = this.licenseDraft || plugin.options.licenseCode;
             if (!code) {
-              new Notice("请先输入授权码");
+              new Notice(t("请先输入授权码", "Enter a license key first"));
               return;
             }
             this.checking = true;
@@ -236,14 +268,20 @@ export class PetSettingTab extends PluginSettingTab {
               const { result, applied, saved } = await plugin.activate(code);
               if (!applied) return;
               if (!result.valid) {
-                new Notice(`激活未通过：${result.reason || "未知原因"}`);
+                new Notice(t(`激活未通过：${result.reason || "未知原因"}`, `Activation failed: ${result.reason || "unknown reason"}`));
                 return;
               }
               this.licenseDraft = "";
               new Notice(
                 saved
-                  ? `Crisp Pets 激活成功，欢迎使用，${result.payload?.userName || "Crisp 用户"}`
-                  : "授权验证通过，但没能写入设置文件：本次可以使用，重启后需要重新激活。",
+                  ? t(
+                      `Crisp Pets 激活成功，欢迎使用，${result.payload?.userName || "Crisp 用户"}`,
+                      `Crisp Pets activated. Welcome, ${result.payload?.userName || "Crisp user"}`,
+                    )
+                  : t(
+                      "授权验证通过，但没能写入设置文件：本次可以使用，重启后需要重新激活。",
+                      "License verified, but the settings file could not be written. It works for now, but you will need to activate again after a restart.",
+                    ),
                 saved ? 4000 : 0,
               );
             } finally {
@@ -256,14 +294,17 @@ export class PetSettingTab extends PluginSettingTab {
 
   private renderAbout(containerEl: HTMLElement): void {
     const card = containerEl.createDiv({ cls: "crisp-pets-about" });
-    card.createDiv({ cls: "crisp-pets-about__title", text: `关于 Crisp Pets ${this.plugin.manifest.version}` });
+    card.createDiv({ cls: "crisp-pets-about__title", text: t(`关于 Crisp Pets ${this.plugin.manifest.version}`, `About Crisp Pets ${this.plugin.manifest.version}`) });
     card.createDiv({
       cls: "crisp-pets-about__description",
-      text: "把 Codex 的宠物带进 Obsidian，跟着你打字、阅读、专注和完成任务做出反应。",
+      text: t(
+        "把 Codex 的宠物带进 Obsidian，跟着你打字、阅读、专注和完成任务做出反应。",
+        "Bring your Codex pets into Obsidian. They react as you type, read, focus and finish tasks.",
+      ),
     });
     const byline = card.createEl("p", { cls: "crisp-pets-about__author" });
-    byline.createSpan({ text: "作者：" });
-    const link = byline.createEl("a", { cls: "crisp-pets-about__author-link", text: "小红书 letschips", href: AUTHOR_URL });
+    byline.createSpan({ text: t("作者：", "Author: ") });
+    const link = byline.createEl("a", { cls: "crisp-pets-about__author-link", text: t("小红书 letschips", "letschips on Xiaohongshu"), href: AUTHOR_URL });
     link.target = "_blank";
     link.rel = "noopener noreferrer";
   }
@@ -285,12 +326,12 @@ export class PetSettingTab extends PluginSettingTab {
 
     if (!pet.manifest) {
       card.disabled = true;
-      card.setAttr("aria-label", `${pet.name}\n${pet.error ?? "无法读取"}`);
-      info.createDiv({ cls: "crisp-pets-error", text: pet.error ?? "无法读取" });
+      card.setAttr("aria-label", `${pet.name}\n${pet.error ?? t("无法读取", "Could not read")}`);
+      info.createDiv({ cls: "crisp-pets-error", text: pet.error ?? t("无法读取", "Could not read") });
       return card;
     }
     const manifest = pet.manifest;
-    const meta = manifest.spriteVersion === 2 ? "v2 · 会看向鼠标" : "v1";
+    const meta = manifest.spriteVersion === 2 ? t("v2 · 会看向鼠标", "v2 · looks at the cursor") : "v1";
     if (compact) {
       // Description and version move into the tooltip.
       card.setAttr("aria-label", [manifest.displayName, manifest.description, meta].filter(Boolean).join("\n"));

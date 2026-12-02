@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 // Crisp Pulse today state (pulseStateApiVersion 1): getTodaySnapshot() and the "crisp-pulse:state" event.
 // The pet only reads it; Pulse stays the one source of scores, streaks and memos.
 
@@ -63,11 +64,13 @@ export function pulseReactions(
   const out: PulseReaction[] = [];
   if (previous && previous.date === next.date && !previous.active && next.active) {
     if (isStreakMilestone(next.streak)) {
-      out.push({ key: "pulse-streak", text: `连续 ${next.streak} 天了`, celebrate: true });
+      out.push({ key: "pulse-streak", text: t(`连续 ${next.streak} 天了`, `${next.streak}-day streak`), celebrate: true });
     } else {
       out.push({
         key: "pulse-first",
-        text: next.streak > 1 ? `今天开张了 · 连续 ${next.streak} 天` : "今天开张了",
+        text: next.streak > 1
+          ? t(`今天开张了 · 连续 ${next.streak} 天`, `Off to a start today · ${next.streak}-day streak`)
+          : t("今天开张了", "Off to a start today"),
         celebrate: false,
       });
     }
@@ -75,7 +78,7 @@ export function pulseReactions(
   if (hour >= EVENING_HOUR && memoNudgedOn !== next.date && (next.memos?.pending ?? 0) > 0) {
     out.push({
       key: "pulse-memos",
-      text: `今天还有 ${next.memos!.pending} 条速记没去处`,
+      text: t(`今天还有 ${next.memos!.pending} 条速记没去处`, `${next.memos!.pending} memo(s) still need a home today`),
       celebrate: false,
       openMemos: true,
     });

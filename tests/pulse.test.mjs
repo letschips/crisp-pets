@@ -16,6 +16,7 @@ await esbuild.build({
   platform: "node",
   outfile: path.join(outDir, "pulse.mjs"),
   logLevel: "error",
+  alias: { obsidian: path.join(root, "tests/fakes/obsidian-min.mjs") },
 });
 const { canReadToday, parseToday, pulseReactions, isStreakMilestone } = await import(
   pathToFileURL(path.join(outDir, "pulse.mjs")).href
