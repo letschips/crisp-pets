@@ -4,6 +4,8 @@ Codex 桌面版可以养一只宠物：它站在窗口一角，你写代码时�
 
 Crisp Pets 把这只宠物带进 Obsidian。它直接读 Codex 的宠物文件，不需要转换，也不需要另做形象；在 Codex 里换了宠物，切回 Obsidian 时这边也跟着换。
 
+没有 Codex 宠物也能用：插件自带一只原创像素宠物「薯条」。
+
 [![Obsidian](https://img.shields.io/badge/Obsidian-v1.6.0%2B-blue.svg)](https://obsidian.md)
 [![License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 [![Crisp Suite](https://img.shields.io/badge/Crisp-Suite-orange.svg)](https://github.com/letschips)
@@ -29,7 +31,7 @@ Crisp Pets 把这只宠物带进 Obsidian。它直接读 Codex 的宠物文件�
 - 圆盘的颜色默认跟随当前外观，也可以在设置里固定成浅灰、雾蓝、灰绿、藕粉、晒蓝或墨黑。
 - 宠物靠边时，会先跑到放得下整圈的位置，用完再跑回去。
 - 圆盘中间平时显示今日贡献和连续天数；Crisp Focus 正在计时，就显示倒计时和任务名，番茄那一格变成暂停、继续或跳过休息。
-- 命令 `Open create ring` 在鼠标处打开圆盘，可以自己设快捷键。隐藏了宠物、或者还没有宠物，也能用。
+- 命令 `Open create ring` 在鼠标处打开圆盘，可以自己设快捷键。隐藏了宠物也能用。
 - 键盘：方向键或 Tab 选择，Enter 确认，数字键直接打开对应的一项，Esc 关闭。
 
 ## 和其他 Crisp 插件联动（需要激活）
@@ -42,6 +44,7 @@ Crisp Pets 把这只宠物带进 Obsidian。它直接读 Codex 的宠物文件�
 
 ## 宠物从哪里来
 
+- 自带「薯条」。本机没有 Codex 宠物时显示它；已有宠物的不会被换掉，想用它可以在设置页里选。
 - 默认读取 Codex 的宠物目录：`$CODEX_HOME/pets`，没设 `CODEX_HOME` 时是 `~/.codex/pets`。设置页里可以换成别的目录。
 - 支持 Codex 的两种宠物格式：v1（9 行动作）和 v2（多两行朝向）。尺寸不符或版本不认识的宠物会在设置页标出原因，不会显示。
 - 「跟随 Codex」打开时，显示 Codex 当前选中的那只。Codex 内置的云端宠物在本机没有图片，这时用你在设置页选的那只。
@@ -72,13 +75,13 @@ Crisp Pets 把这只宠物带进 Obsidian。它直接读 Codex 的宠物文件�
 2. 放进库目录下的 `.obsidian/plugins/crisp-pets/`。
 3. 重启 Obsidian 或在设置里重新加载插件，然后启用 Crisp Pets。
 
-仅支持桌面端：宠物文件在库外，只有桌面端能读取。
+仅支持桌面端：Codex 宠物文件在库外，只有桌面端能读取。
 
 命令面板里有 `Show or hide pet`、`Open create ring`、`Reload pets from disk` 三条命令。
 
 ## 授权与许可
 
-Crisp Pets 是专有商业软件，版权归作者 letschips 所有。详细条款见 [LICENSE](LICENSE)。宠物形象归各自作者所有，本插件不附带任何宠物文件。Codex 是 OpenAI 的产品，本插件与 OpenAI 无关。
+Crisp Pets 是专有商业软件，版权归作者 letschips 所有。详细条款见 [LICENSE](LICENSE)。自带宠物「薯条」是 letschips 的原创形象，随插件授权；其他宠物形象归各自作者所有。Codex 是 OpenAI 的产品，本插件与 OpenAI 无关。
 
 - 作者主页：小红书 [@letschips](https://xhslink.cn/m/3MwtKu4822b)
 - 公众号：来吃薯条儿
