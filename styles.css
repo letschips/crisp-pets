@@ -37,9 +37,8 @@ body:has(.crisp-pets-sprite.is-dragging) .tooltip {
   background-color: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
 }
 
-/* Bubble and panel open above the pet, toward the middle of the window. */
-.crisp-pets-bubble,
-.crisp-pets-panel {
+/* The bubble opens above the pet, toward the middle of the window. */
+.crisp-pets-bubble {
   position: absolute;
   bottom: calc(100% + 8px);
   right: 0;
@@ -52,20 +51,17 @@ body:has(.crisp-pets-sprite.is-dragging) .tooltip {
   color-scheme: light;
 }
 
-.theme-dark .crisp-pets-bubble,
-.theme-dark .crisp-pets-panel {
+.theme-dark .crisp-pets-bubble {
   color-scheme: dark;
 }
 
-.crisp-pets.is-left .crisp-pets-bubble,
-.crisp-pets.is-left .crisp-pets-panel {
+.crisp-pets.is-left .crisp-pets-bubble {
   right: auto;
   left: 0;
 }
 
-/* Near the top edge they open below the pet instead. */
-.crisp-pets.is-below .crisp-pets-bubble,
-.crisp-pets.is-below .crisp-pets-panel {
+/* Near the top edge it opens below the pet instead. */
+.crisp-pets.is-below .crisp-pets-bubble {
   top: calc(100% + 8px);
   bottom: auto;
 }
@@ -102,316 +98,164 @@ body:has(.crisp-pets-sprite.is-dragging) .tooltip {
   }
 }
 
-
-.crisp-pets-panel {
-  width: 272px;
-  padding: 12px;
-  border-radius: 18px;
-  box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.06);
-  font-size: var(--font-ui-small);
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  transform-origin: bottom right;
-  animation: crisp-pets-panel-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Create ring: a full circle around the pet. Colours follow the appearance (ring-color.ts makes them opaque)
+   or are one of six fixed sets; the settings swatches use the same rules. */
+[data-ring-color] {
+  --ring-note: var(--background-primary);
+  --ring-ink: var(--text-normal);
+  --ring-mute: var(--text-muted);
 }
 
-.crisp-pets.is-below .crisp-pets-panel {
-  transform-origin: top right;
+[data-ring-color="gray"] {
+  --ring-note: #e9e9e7;
+  --ring-ink: #2d2e30;
+  --ring-mute: #626365;
 }
 
-.crisp-pets.is-below.is-left .crisp-pets-panel {
-  transform-origin: top left;
+[data-ring-color="mist"] {
+  --ring-note: #e1e9f0;
+  --ring-ink: #2c4056;
+  --ring-mute: #526478;
 }
 
-.crisp-pets.is-left .crisp-pets-panel {
-  transform-origin: bottom left;
+[data-ring-color="sage"] {
+  --ring-note: #e2e9dc;
+  --ring-ink: #35442f;
+  --ring-mute: #586852;
 }
 
-@keyframes crisp-pets-panel-in {
+[data-ring-color="rose"] {
+  --ring-note: #f4e4e6;
+  --ring-ink: #50343a;
+  --ring-mute: #7a5b61;
+}
+
+[data-ring-color="blueprint"] {
+  --ring-note: #354a62;
+  --ring-ink: #efece5;
+  --ring-mute: #b3c0ce;
+}
+
+[data-ring-color="ink"] {
+  --ring-note: #2c2d30;
+  --ring-ink: #f1efea;
+  --ring-mute: #a5a39e;
+}
+
+.crisp-pets-ring {
+  --ring-shade: rgb(0 0 0 / 24%);
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-status-bar);
+  outline: none;
+  color: var(--ring-ink);
+  font-family: var(--font-text, sans-serif);
+  -webkit-app-region: no-drag;
+}
+
+.theme-dark .crisp-pets-ring {
+  --ring-shade: rgb(0 0 0 / 50%);
+}
+
+.crisp-pets-ring.is-picking {
+  cursor: pointer;
+}
+
+/* Closing: the page underneath is usable again right away. */
+.crisp-pets-ring.is-closing {
+  pointer-events: none;
+}
+
+.crisp-pets-ring__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.crisp-pets-ring__sheet {
+  filter: drop-shadow(0 0 0.6px var(--ring-shade)) drop-shadow(0 7px 12px var(--ring-shade));
+}
+
+.crisp-pets-ring__cell {
+  fill: var(--ring-note);
+  stroke: var(--ring-note);
+  stroke-linejoin: round;
+}
+
+.crisp-pets-ring__top .crisp-pets-ring__cell {
+  fill: var(--ring-ink);
+  stroke: var(--ring-ink);
+}
+
+.crisp-pets-ring__top {
+  color: var(--ring-note);
+}
+
+.crisp-pets-ring__svg text {
+  fill: currentColor;
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.crisp-pets-ring__top text {
+  font-weight: 600;
+}
+
+.crisp-pets-ring__info {
+  position: absolute;
+  width: 132px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.crisp-pets-ring.is-closing .crisp-pets-ring__info {
+  display: none;
+}
+
+.crisp-pets-ring__info > div {
+  animation: crisp-pets-ring-text 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.crisp-pets-ring__title,
+.crisp-pets-ring__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crisp-pets-ring__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.crisp-pets-ring__detail {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ring-mute);
+}
+
+@keyframes crisp-pets-ring-text {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.97);
+    transform: translateX(var(--shift, 0));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crisp-pets-panel {
+  .crisp-pets-ring__info > div {
     animation: none;
   }
 }
 
-/* Obsidian styles every <button>; panel buttons start from a clean slate. */
-.crisp-pets-panel button {
-  height: auto;
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.crisp-pets-panel button:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 1px;
-}
-
-.crisp-pets-panel__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: -2px -2px 6px 0;
-  padding-left: 4px;
-}
-
-.crisp-pets-panel__name {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  font-weight: var(--font-semibold);
-  letter-spacing: 0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Focus card: the one live thing in the panel. */
-.crisp-pets-focus {
-  --crisp-pets-tone: var(--text-faint);
-  padding: 12px 12px 10px;
-  border-radius: 12px;
-  background: var(--background-secondary);
-}
-
-.crisp-pets-focus.is-focus {
-  --crisp-pets-tone: var(--color-red);
-}
-
-.crisp-pets-focus.is-break {
-  --crisp-pets-tone: var(--color-green);
-}
-
-.crisp-pets-focus__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 24px;
-}
-
-.crisp-pets-focus__heading {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-}
-
-.crisp-pets-focus__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--crisp-pets-tone);
-}
-
-.crisp-pets-focus__controls {
-  display: flex;
-  gap: 2px;
-  margin-right: -4px;
-}
-
-.crisp-pets-panel .crisp-pets-icon-button {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  color: var(--text-muted);
-}
-
-.crisp-pets-panel .crisp-pets-icon-button:hover {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
-
-.crisp-pets-icon-button svg {
-  width: 14px;
-  height: 14px;
-}
-
-.crisp-pets-focus__time {
-  margin-top: 2px;
-  color: var(--text-normal);
-  font-size: 30px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.crisp-pets-focus__track {
-  height: 4px;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--background-modifier-border);
-}
-
-.crisp-pets-focus__bar {
-  height: 100%;
-  border-radius: 2px;
-  background: var(--crisp-pets-tone);
-  transition: width 1s linear;
-}
-
-.crisp-pets-focus__task {
-  margin-top: 8px;
-  overflow: hidden;
-  color: var(--text-normal);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.crisp-pets-focus__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.crisp-pets-focus__caption {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  font-variant-numeric: tabular-nums;
-}
-
-.crisp-pets-panel .crisp-pets-primary {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 12px 0 10px;
-  border-radius: 999px;
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
-  font-size: var(--font-ui-smaller);
-  font-weight: var(--font-semibold);
-}
-
-.crisp-pets-panel .crisp-pets-primary:hover {
-  background: var(--interactive-accent-hover);
-}
-
-.crisp-pets-primary__icon {
-  display: inline-flex;
-}
-
-.crisp-pets-primary__icon svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* Pulse numbers: tap to open the dashboard or the memo panel. */
-.crisp-pets-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.crisp-pets-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 2px 7px;
-  border-radius: 10px;
-}
-
-.crisp-pets-panel button.crisp-pets-stat:hover {
-  background: var(--background-modifier-hover);
-}
-
-.crisp-pets-stat__value {
-  color: var(--text-normal);
-  font-size: 18px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-
-.crisp-pets-stat.is-attention .crisp-pets-stat__value {
-  color: var(--color-orange);
-}
-
-.crisp-pets-stat__label {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-}
-
-/* Shortcuts: icon over label, one row. */
-.crisp-pets-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--background-modifier-border);
-}
-
-.crisp-pets-panel .crisp-pets-shortcut {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 2px 6px;
-  border-radius: 10px;
-  color: var(--text-muted);
-}
-
-.crisp-pets-panel .crisp-pets-shortcut:hover {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
-
-.crisp-pets-shortcut__icon {
-  display: inline-flex;
-}
-
-.crisp-pets-shortcut__icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.crisp-pets-shortcut__label {
-  font-size: var(--font-ui-smaller);
-  white-space: nowrap;
-}
-
-.crisp-pets-panel__hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-top: 6px;
-  color: var(--text-faint);
-  font-size: var(--font-ui-smaller);
-}
-
-.crisp-pets-panel__hint-icon {
-  display: inline-flex;
-}
-
-.crisp-pets-panel__hint-icon svg {
-  width: 12px;
-  height: 12px;
+/* The pet's own tooltip would sit on top of the ring. */
+body.crisp-pets-ring-open .tooltip {
+  display: none;
 }
 
 /* Settings: pet picker */
@@ -650,4 +494,28 @@ body:has(.crisp-pets-sprite.is-dragging) .tooltip {
 /* No logo: align the name with the slogan at the left edge */
 .crisp-brand-header:not(:has(.crisp-brand-logo)) h2 {
   padding-left: 0;
+}
+
+/* Settings: ring colour. The dot shows the ring's own colours, the outer line marks the chosen one. */
+.crisp-pets-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button.crisp-pets-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ring-note) 50%, var(--ring-ink) 50%) border-box;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+button.crisp-pets-swatch[aria-checked="true"],
+button.crisp-pets-swatch:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
 }
